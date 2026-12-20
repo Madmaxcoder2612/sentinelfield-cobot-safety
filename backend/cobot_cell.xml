@@ -1,0 +1,89 @@
+<mujoco model="sentinelfield_cobot_cell">
+  <compiler angle="radian" autolimits="true" />
+  <option timestep="0.004" gravity="0 0 -9.81" integrator="implicitfast" />
+
+  <default>
+    <joint damping="2.5" armature="0.08" />
+    <geom condim="3" friction="0.8 0.01 0.001" contype="1" conaffinity="1" />
+    <position kp="180" kv="22" forcerange="-150 150" />
+  </default>
+
+  <worldbody>
+    <!-- Floor -->
+    <geom name="floor" type="plane" size="5 5 0.1" rgba="0.86 0.89 0.92 1" />
+
+    <!-- Industrial Workbench (Z-up in MuJoCo, top surface at z=0.78) -->
+    <body name="workbench" pos="0 0 0.754">
+      <geom name="bench_top" type="box" size="0.78 0.44 0.026" rgba="0.78 0.70 0.60 1" />
+      <geom name="leg_fl" type="box" pos="-0.70 -0.36 -0.39" size="0.028 0.028 0.364" rgba="0.28 0.33 0.41 1" />
+      <geom name="leg_fr" type="box" pos="0.70 -0.36 -0.39" size="0.028 0.028 0.364" rgba="0.28 0.33 0.41 1" />
+      <geom name="leg_bl" type="box" pos="-0.70 0.36 -0.39" size="0.028 0.028 0.364" rgba="0.28 0.33 0.41 1" />
+      <geom name="leg_br" type="box" pos="0.70 0.36 -0.39" size="0.028 0.028 0.364" rgba="0.28 0.33 0.41 1" />
+    </body>
+
+    <!-- Structural Occlusion Pillar -->
+    <body name="occlusion_pillar" pos="0.78 -0.62 1.15">
+      <geom name="pillar_geom" type="cylinder" size="0.16 1.15" rgba="0.58 0.64 0.72 1" />
+    </body>
+
+    <!-- 6-DOF Collaborative Robot Arm (Z-up MuJoCo frame; mapped cleanly to Three.js Y-up) -->
+    <body name="base_link" pos="0 0 0.78">
+      <geom name="base_geom" type="cylinder" size="0.075 0.081" pos="0 0 0.081" mass="3.7" rgba="0.20 0.25 0.33 1" />
+
+      <!-- Joint 0: Base yaw -->
+      <body name="shoulder_link" pos="0 0 0.162">
+        <joint name="j0" type="hinge" axis="0 0 1" range="-3.14 3.14" />
+        <geom name="shoulder_geom" type="sphere" size="0.068" mass="1.8" rgba="0.20 0.25 0.33 1" />
+
+        <!-- Joint 1: Shoulder pitch -->
+        <body name="upper_arm" pos="0 0 0">
+          <joint name="j1" type="hinge" axis="0 -1 0" range="-0.2 3.3" />
+          <geom name="upper_arm_geom" type="capsule" fromto="0 0 0 0.425 0 0" size="0.044" mass="6.6" rgba="0.95 0.96 0.98 1" />
+
+          <!-- Joint 2: Elbow pitch -->
+          <body name="forearm" pos="0.425 0 0">
+            <joint name="j2" type="hinge" axis="0 -1 0" range="-2.8 0.2" />
+            <geom name="elbow_joint_geom" type="sphere" size="0.052" mass="0.6" rgba="0.20 0.25 0.33 1" />
+            <geom name="forearm_geom" type="capsule" fromto="0 0 0 0.392 0 0" size="0.036" mass="2.27" rgba="0.95 0.96 0.98 1" />
+
+            <!-- Joint 3: Wrist pitch -->
+            <body name="wrist_link" pos="0.392 0 0">
+              <joint name="j3" type="hinge" axis="0 -1 0" range="-2.8 2.0" />
+              <geom name="wrist_joint_geom" type="sphere" size="0.042" mass="0.5" rgba="0.20 0.25 0.33 1" />
+              <geom name="wrist_geom" type="capsule" fromto="0 0 0 0.105 0 0" size="0.030" mass="1.22" rgba="0.95 0.96 0.98 1" />
+
+              <!-- Tool / Gripper -->
+              <body name="tcp_body" pos="0.105 0 0">
+                <geom name="tool_geom" type="capsule" fromto="0 0 0 0.145 0 0" size="0.026" mass="0.55" rgba="0.20 0.25 0.33 1" />
+                <site name="tcp_site" pos="0.145 0 0" size="0.015" rgba="0.05 0.5 0.8 1" />
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+
+    <!-- Dynamic Human Operator Hand Proxy (mocap body driven by tracked human target) -->
+    <body name="human_hand_proxy" mocap="true" pos="0.35 -0.95 1.05">
+      <geom name="human_hand_geom" type="sphere" size="0.055" rgba="0.84 0.72 0.63 0.7" contype="1" conaffinity="1" />
+    </body>
+  </worldbody>
+
+  <actuator>
+    <position name="act_j0" joint="j0" />
+    <position name="act_j1" joint="j1" />
+    <position name="act_j2" joint="j2" />
+    <position name="act_j3" joint="j3" />
+  </actuator>
+
+  <sensor>
+    <jointpos name="s_q0" joint="j0" />
+    <jointpos name="s_q1" joint="j1" />
+    <jointpos name="s_q2" joint="j2" />
+    <jointpos name="s_q3" joint="j3" />
+    <actuatorfrc name="tau_j0" actuator="act_j0" />
+    <actuatorfrc name="tau_j1" actuator="act_j1" />
+    <actuatorfrc name="tau_j2" actuator="act_j2" />
+    <actuatorfrc name="tau_j3" actuator="act_j3" />
+  </sensor>
+</mujoco>
