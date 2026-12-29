@@ -2,12 +2,15 @@ import type { JointAngles, Vec3 } from './types';
 
 export interface MujocoState {
   simTime: number;
-  joints: { q0: number; q1: number; q2: number; q3: number };
+  joints: JointAngles;
   jointVel: number[];
   torquesNm: number[];
   maxTorqueNm: number;
   contactForceN: number;
+  tcpSpeedMps: number;
   tcpPos: Vec3;
+  kineticEnergyJ: number;
+  brakingActive: boolean;
 }
 
 export class MujocoBridgeClient {
@@ -16,6 +19,7 @@ export class MujocoBridgeClient {
   private connected = false;
   private lastState: MujocoState | null = null;
   private awaitingReply = false;
+  private pendingReset = false;
   private onStatusChange: (connected: boolean) => void;
 
   constructor(
@@ -77,6 +81,10 @@ export class MujocoBridgeClient {
     this.lastState = null;
   }
 
+  public requestReset() {
+    this.pendingReset = true;
+  }
+
   public isConnected(): boolean {
     return this.connected;
   }
@@ -89,17 +97,24 @@ export class MujocoBridgeClient {
     targetJoints: JointAngles,
     humanHand: Vec3,
     payloadKg: number,
-    carrying: boolean
+    carrying: boolean,
+    stopMode: boolean
   ) {
     if (!this.ws || !this.connected || this.awaitingReply) return;
     this.awaitingReply = true;
+    const reset = this.pendingReset;
+    this.pendingReset = false;
     this.ws.send(
       JSON.stringify({
+        reset,
+        stopMode,
         targetJoints: {
           q0: targetJoints.q0,
           q1: targetJoints.q1,
           q2: targetJoints.q2,
           q3: targetJoints.q3,
+          q4: targetJoints.q4,
+          q5: targetJoints.q5,
         },
         humanHand,
         payloadKg,

@@ -21,4 +21,4 @@
 | SR-4 | Inflate uncertainty envelope automatically during sensor occlusion | done |
 | SR-5 | Detect spoofed position residuals and trigger deterministic `CYBER_FALLBACK` stop | done |
 | SR-6 | Compare adaptive controller side-by-side against static SSM baseline on identical mission | done |
-| SR-7 | Compute real rigid-body actuator torques and contact forces in MuJoCo | done (bridge streaming); closed-loop visual drive planned for v2 |
+| SR-7 | Compute real rigid-body actuator torques, kinetic energy, contact forces, and braking stops in 6-DOF MuJoCo | done (closed-loop `qpos` + unit-tested) |

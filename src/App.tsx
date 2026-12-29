@@ -104,13 +104,19 @@ export function App() {
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
 
-      const snap = engine.step(dt, configRef.current);
+      const latestMj = mujoco.isConnected() ? mujoco.getLatestState() : null;
+      const snap = engine.step(dt, configRef.current, latestMj);
       if (mujoco.isConnected()) {
+        const stopMode =
+          configRef.current.paused ||
+          snap.metrics.safetyState === 'SAFE_STOP' ||
+          snap.metrics.safetyState === 'CYBER_FALLBACK';
         mujoco.sendStep(
-          snap.robot.joints,
+          snap.commandedJoints,
           snap.human.rightHand,
           configRef.current.payloadKg,
-          snap.robot.carryingPayload
+          snap.robot.carryingPayload,
+          stopMode
         );
       }
       scene.update(snap, configRef.current);
@@ -139,11 +145,13 @@ export function App() {
 
   const handleReset = () => {
     engineRef.current?.reset();
+    mujocoRef.current?.requestReset();
     setConfig((c) => ({ ...c, injectOcclusion: false, injectCyberFault: false }));
   };
 
   const handleScenarioChange = (scenario: ScenarioId) => {
     engineRef.current?.reset();
+    mujocoRef.current?.requestReset();
     setConfig((c) => ({
       ...c,
       scenario,

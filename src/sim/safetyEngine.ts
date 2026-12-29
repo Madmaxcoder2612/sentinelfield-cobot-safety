@@ -24,6 +24,7 @@ import {
   vSub,
 } from './kinematics';
 import { HumanSimulator } from './humanModel';
+import type { MujocoState } from './mujocoClient';
 
 interface Waypoint {
   label: string;
@@ -145,7 +146,7 @@ export class SafetySimEngine {
     this.lastTelemetryTime = -1;
   }
 
-  public step(rawDt: number, config: SimConfig): SimSnapshot {
+  public step(rawDt: number, config: SimConfig, mujocoState?: MujocoState | null): SimSnapshot {
     const dt = config.paused ? 0 : Math.min(0.05, rawDt) * config.timeScale;
     this.time += dt;
 
@@ -302,13 +303,22 @@ export class SafetySimEngine {
     const aiFollowRate = dt > 0 ? Math.min(1, dt * (cyberFallbackActive ? 0 : 9.5)) : 0;
     this.aiCurrentJoints = lerpAngles(this.aiCurrentJoints, aiGoalJoints, aiFollowRate);
 
-    const robot: RobotPose = buildRobotPose(
-      this.aiCurrentJoints,
+    // When live MuJoCo physics is connected, render the 3D arm from real MuJoCo qpos
+    const activeJoints = mujocoState ? mujocoState.joints : this.aiCurrentJoints;
+    const robotBasePose: RobotPose = buildRobotPose(
+      activeJoints,
       this.aiPrevPositions,
       dt > 0 ? dt : 0.016,
       config.payloadKg,
       this.aiCarrying
     );
+    const robot: RobotPose = mujocoState
+      ? {
+          ...robotBasePose,
+          tcpSpeed: mujocoState.tcpSpeedMps,
+          kineticEnergyJ: mujocoState.kineticEnergyJ,
+        }
+      : robotBasePose;
     this.aiPrevPositions = robot.positions;
 
     // 8. Advance Legacy Ghost Robot along same waypoints (no deflection, rigid SSM)
@@ -427,6 +437,7 @@ export class SafetySimEngine {
     return {
       time: this.time,
       robot,
+      commandedJoints: this.aiCurrentJoints,
       ghostRobot,
       human,
       metrics,

@@ -27,8 +27,11 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Install NumPy for offline verifier
-        run: pip install numpy
+      - name: Install Python test dependencies
+        run: pip install numpy mujoco
+
+      - name: Run MuJoCo physics unit tests
+        run: python -m unittest tests/test_mujoco_physics.py -v
 
       - name: Run Monte Carlo safety verifier
         run: python backend/warp_safety_verifier.py

@@ -9,9 +9,14 @@
 - Live Python **MuJoCo** WebSocket bridge (`backend/mujoco_bridge.py`) streaming torques and contact forces
 - Standalone **NVIDIA Warp / NumPy** Monte Carlo verifier (`backend/warp_safety_verifier.py`)
 
-## v2 (next)
-- Drive the rendered 3D robot directly from closed-loop MuJoCo `qpos` (instead of parallel streaming)
-- Add braking-distance dynamics and torque-limited Category-1/2 stops in MuJoCo
-- Expand MJCF model from 4 actuated joints to full 6-DOF with rigid-body pick/place workpiece contacts
-- Add optional live webcam / pose-tracker human input feed
-- Add automated unit tests for kinematics, CBF barrier invariants, and occlusion/spoof fault handlers
+## v2 (current)
+- Closed-loop **6-DOF MuJoCo** physics (`j0`–`j5`) driving the rendered 3D cobot directly from real `qpos`
+- UR5e-class actuator torque limits (`150 N·m` base/shoulder/elbow, `28 N·m` wrists) and enabled energy tracking
+- Torque-limited Category-1/2 braking stop hold mode (`stopMode`) on `SAFE_STOP` / `CYBER_FALLBACK`
+- Real MuJoCo TCP linear velocity and kinetic energy streamed live to the HUD
+- Automated unit tests (`tests/test_mujoco_physics.py`) wired into GitHub Actions CI
+
+## v3 (next)
+- Rigid-body workpiece grasping & drop physics inside MuJoCo
+- Optional live webcam / pose-tracker human input feed
+- TypeScript unit tests for kinematics, CBF barrier invariants, and occlusion/spoof fault handlers

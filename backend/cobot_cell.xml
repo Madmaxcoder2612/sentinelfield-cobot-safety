@@ -1,11 +1,13 @@
-<mujoco model="sentinelfield_cobot_cell">
+<mujoco model="sentinelfield_cobot_cell_v2">
   <compiler angle="radian" autolimits="true" />
-  <option timestep="0.004" gravity="0 0 -9.81" integrator="implicitfast" />
+  <option timestep="0.004" gravity="0 0 -9.81" integrator="implicitfast">
+    <flag energy="enable" />
+  </option>
 
   <default>
-    <joint damping="2.5" armature="0.08" />
+    <joint damping="3.0" armature="0.08" />
     <geom condim="3" friction="0.8 0.01 0.001" contype="1" conaffinity="1" />
-    <position kp="180" kv="22" forcerange="-150 150" />
+    <position kp="220" kv="28" forcerange="-150 150" />
   </default>
 
   <worldbody>
@@ -26,13 +28,13 @@
       <geom name="pillar_geom" type="cylinder" size="0.16 1.15" rgba="0.58 0.64 0.72 1" />
     </body>
 
-    <!-- 6-DOF Collaborative Robot Arm (Z-up MuJoCo frame; mapped cleanly to Three.js Y-up) -->
+    <!-- 6-DOF Collaborative Robot Arm (UR5e-class torque limits, Z-up MuJoCo frame) -->
     <body name="base_link" pos="0 0 0.78">
       <geom name="base_geom" type="cylinder" size="0.075 0.081" pos="0 0 0.081" mass="3.7" rgba="0.20 0.25 0.33 1" />
 
       <!-- Joint 0: Base yaw -->
       <body name="shoulder_link" pos="0 0 0.162">
-        <joint name="j0" type="hinge" axis="0 0 1" range="-3.14 3.14" />
+        <joint name="j0" type="hinge" axis="0 0 1" range="-3.14159 3.14159" />
         <geom name="shoulder_geom" type="sphere" size="0.068" mass="1.8" rgba="0.20 0.25 0.33 1" />
 
         <!-- Joint 1: Shoulder pitch -->
@@ -47,15 +49,22 @@
             <geom name="forearm_geom" type="capsule" fromto="0 0 0 0.392 0 0" size="0.036" mass="2.27" rgba="0.95 0.96 0.98 1" />
 
             <!-- Joint 3: Wrist pitch -->
-            <body name="wrist_link" pos="0.392 0 0">
-              <joint name="j3" type="hinge" axis="0 -1 0" range="-2.8 2.0" />
-              <geom name="wrist_joint_geom" type="sphere" size="0.042" mass="0.5" rgba="0.20 0.25 0.33 1" />
-              <geom name="wrist_geom" type="capsule" fromto="0 0 0 0.105 0 0" size="0.030" mass="1.22" rgba="0.95 0.96 0.98 1" />
+            <body name="wrist1_link" pos="0.392 0 0">
+              <joint name="j3" type="hinge" axis="0 -1 0" range="-2.8 2.0" damping="1.8" armature="0.03" />
+              <geom name="wrist1_joint_geom" type="sphere" size="0.042" mass="0.5" rgba="0.20 0.25 0.33 1" />
+              <geom name="wrist1_geom" type="capsule" fromto="0 0 0 0.065 0 0" size="0.030" mass="0.72" rgba="0.95 0.96 0.98 1" />
 
-              <!-- Tool / Gripper -->
-              <body name="tcp_body" pos="0.105 0 0">
-                <geom name="tool_geom" type="capsule" fromto="0 0 0 0.145 0 0" size="0.026" mass="0.55" rgba="0.20 0.25 0.33 1" />
-                <site name="tcp_site" pos="0.145 0 0" size="0.015" rgba="0.05 0.5 0.8 1" />
+              <!-- Joint 4: Wrist roll -->
+              <body name="wrist2_link" pos="0.065 0 0">
+                <joint name="j4" type="hinge" axis="1 0 0" range="-3.14159 3.14159" damping="1.2" armature="0.02" />
+                <geom name="wrist2_geom" type="capsule" fromto="0 0 0 0.040 0 0" size="0.028" mass="0.50" rgba="0.20 0.25 0.33 1" />
+
+                <!-- Joint 5: Tool flange roll -->
+                <body name="tcp_body" pos="0.040 0 0">
+                  <joint name="j5" type="hinge" axis="1 0 0" range="-3.14159 3.14159" damping="0.8" armature="0.01" />
+                  <geom name="tool_geom" type="capsule" fromto="0 0 0 0.145 0 0" size="0.026" mass="0.55" rgba="0.20 0.25 0.33 1" />
+                  <site name="tcp_site" pos="0.145 0 0" size="0.015" rgba="0.05 0.5 0.8 1" />
+                </body>
               </body>
             </body>
           </body>
@@ -70,10 +79,12 @@
   </worldbody>
 
   <actuator>
-    <position name="act_j0" joint="j0" />
-    <position name="act_j1" joint="j1" />
-    <position name="act_j2" joint="j2" />
-    <position name="act_j3" joint="j3" />
+    <position name="act_j0" joint="j0" kp="240" kv="32" forcerange="-150 150" />
+    <position name="act_j1" joint="j1" kp="280" kv="36" forcerange="-150 150" />
+    <position name="act_j2" joint="j2" kp="220" kv="28" forcerange="-150 150" />
+    <position name="act_j3" joint="j3" kp="90" kv="14" forcerange="-28 28" />
+    <position name="act_j4" joint="j4" kp="55" kv="10" forcerange="-28 28" />
+    <position name="act_j5" joint="j5" kp="35" kv="6" forcerange="-28 28" />
   </actuator>
 
   <sensor>
@@ -81,9 +92,13 @@
     <jointpos name="s_q1" joint="j1" />
     <jointpos name="s_q2" joint="j2" />
     <jointpos name="s_q3" joint="j3" />
+    <jointpos name="s_q4" joint="j4" />
+    <jointpos name="s_q5" joint="j5" />
     <actuatorfrc name="tau_j0" actuator="act_j0" />
     <actuatorfrc name="tau_j1" actuator="act_j1" />
     <actuatorfrc name="tau_j2" actuator="act_j2" />
     <actuatorfrc name="tau_j3" actuator="act_j3" />
+    <actuatorfrc name="tau_j4" actuator="act_j4" />
+    <actuatorfrc name="tau_j5" actuator="act_j5" />
   </sensor>
 </mujoco>

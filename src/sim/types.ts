@@ -212,6 +212,7 @@ export interface SimConfig {
 export interface SimSnapshot {
   time: number;
   robot: RobotPose;
+  commandedJoints: JointAngles;
   ghostRobot: RobotPose;
   human: HumanState;
   metrics: SafetyMetrics;

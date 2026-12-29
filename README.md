@@ -47,7 +47,7 @@ Full list: [HAZARDS.md](HAZARDS.md).
 | SR-4 | Uncertainty inflation on sensor occlusion | done |
 | SR-5 | Deterministic stop on spoofed position residual | done |
 | SR-6 | Live parallel static SSM ghost comparison | done |
-| SR-7 | MuJoCo rigid-body torques & contact forces | done (streaming); closed-loop visual drive in v2 |
+| SR-7 | Closed-loop 6-DOF MuJoCo `qpos`, torques, energy & braking stop | done, unit-tested |
 
 ## Architecture
 ```mermaid
@@ -106,8 +106,9 @@ Evaluates 50,000 randomized approach states with NumPy (or 200,000 on GPU when `
 
 ## Verification
 - `npm run build` runs strict TypeScript checking (`tsc -b`) and bundles with Vite.
-- `backend/mujoco_bridge.py` was smoke-tested locally against `backend/cobot_cell.xml` (MuJoCo 4.2.0), returning live joint states, actuator torques, and contact forces over WebSocket.
-- GitHub Actions CI (`.github/workflows/ci.yml`) runs `npm ci`, `npm run build`, and `python backend/warp_safety_verifier.py` on Ubuntu.
+- `python -m unittest tests/test_mujoco_physics.py -v` verifies 6-DOF MJCF loading, UR5e-class torque limits, payload gravity-torque increase, torque-limited braking-stop velocity decay, and real hand-overlap contact forces (5/5 passing locally).
+- `python backend/warp_safety_verifier.py` evaluates 50,000 randomized approach states.
+- GitHub Actions CI (`.github/workflows/ci.yml`) runs `npm ci`, `npm run build`, the MuJoCo physics unit tests, and the Monte Carlo verifier on Ubuntu.
 
 ## Repository layout
 ```
@@ -115,21 +116,22 @@ src/
   sim/          kinematics, human model, CBF safety engine, MuJoCo client
   scene/        Three.js daylight robotics lab scene
   components/   rolling SVG telemetry charts
-backend/        MuJoCo MJCF model, WebSocket bridge, Warp/NumPy verifier
+backend/        6-DOF MuJoCo MJCF model, closed-loop WebSocket bridge, Warp/NumPy verifier
+tests/          automated MuJoCo physics unit tests
 .github/        CI workflow
+docs/           simulation snapshots
 HAZARDS.md, PLAN.md, AI_USE.md, LICENSE, NOTICE
 ```
 
 ## Limitations
 - **Simulation only.** No real robot, safety-rated sensors, or physical human subjects.
-- **Not closed-loop in v1.** The MuJoCo bridge computes real rigid-body torques and contact forces from streamed targets, while the rendered 3D arm still follows the in-browser kinematics solver; driving the visual arm directly from MuJoCo `qpos` is planned for **v2**.
 - **Analytical human model.** Trajectories and intent labels are procedurally scripted rather than read from a live camera or trained neural predictor.
-- **Simplified contact proxy.** The in-browser force bar uses an ISO/TS 15066-inspired proxy rather than FEM soft-tissue modeling.
-- **4 actuated joints in MJCF.** The v1 MuJoCo model models joints `j0`–`j3`; full 6-DOF with dynamic workpiece contacts is planned for v2.
+- **Kinematic workpiece transfer.** The cobot dynamically adds payload mass to the tool body in MuJoCo when carrying, but the workpiece visual itself is not yet a free rigid body with gripper friction contacts (planned for **v3**).
+- **Simplified contact proxy.** When running without the MuJoCo bridge (`Local Physics`), the in-browser force bar uses an ISO/TS 15066-inspired proxy rather than FEM soft-tissue modeling.
 - **Thresholds are prototype design values**, not derived from a certified risk assessment.
 
 ## Next steps
-See [PLAN.md](PLAN.md) — next milestone (**v2**) switches the rendered 3D cobot to closed-loop MuJoCo `qpos` control with torque-limited braking stops and full 6-DOF workpiece physics.
+See [PLAN.md](PLAN.md) — next milestone (**v3**) adds rigid-body workpiece grasping contacts, optional webcam pose input, and TypeScript safety-engine unit tests.
 
 ## Licence and notices
 - Code and documents: MIT, see [LICENSE](LICENSE).
