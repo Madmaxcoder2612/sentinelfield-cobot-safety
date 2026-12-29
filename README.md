@@ -63,6 +63,15 @@ flowchart LR
 - **`src/scene/`**: Clean daylight robotics-lab 3D scene (`Three.js`).
 - **`backend/`**: Apache-2.0 **MuJoCo** MJCF model + WebSocket physics bridge and standalone **NVIDIA Warp / NumPy** Monte Carlo verifier.
 
+## Simulation scenarios
+| Scenario | What is shown |
+|----------|---------------|
+| ![Shared Reach Zone](docs/images/shared-reach.png) | **Shared Reach Zone** — Operator reaches inward; CBF enters `Path Deflecting` (`h = +0.04 m`) while the static ghost stops (`Stops 0/1`). |
+| ![Sensor Occlusion](docs/images/occlusion.png) | **Sensor Occlusion** — Operator behind the structural pillar; the conformal uncertainty envelope inflates in amber and `Sensor Integrity` drops to `82%`. |
+| ![Cyber / Spoof Fault](docs/images/cyber-spoof.png) | **Cyber / Spoof Fault** — Perception injects a spoofed position jump (red marker); trust drops (`66%`), required separation rises (`0.97 m`), and the wrist status shifts to fault mode. |
+
+Direct URL parameters are supported for demos (for example `?scenario=shared_reach`, `?scenario=occlusion_blindspot&occlusion=1`, or `?scenario=cyber_anomaly&spoof=1`).
+
 ## Where open-source libraries are used
 | What | File | Library / License |
 |------|------|-------------------|

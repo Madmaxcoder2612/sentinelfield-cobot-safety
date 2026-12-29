@@ -47,14 +47,31 @@ const STATE_LABEL: Record<SafetyState, { text: string; dot: string }> = {
   CYBER_FALLBACK: { text: 'Sensor Fallback', dot: 'bg-red-600' },
 };
 
+const VALID_SCENARIOS = new Set<ScenarioId>(SCENARIOS.map((s) => s.id));
+
+function getInitialConfig(): SimConfig {
+  const params = new URLSearchParams(window.location.search);
+  const rawScenario = params.get('scenario') as ScenarioId | null;
+  const scenario = rawScenario && VALID_SCENARIOS.has(rawScenario) ? rawScenario : 'passing_by';
+  const injectOcclusion = params.get('occlusion') === '1';
+  const injectCyberFault = params.get('spoof') === '1' || scenario === 'cyber_anomaly';
+  return {
+    ...INITIAL_CONFIG,
+    scenario,
+    injectOcclusion,
+    injectCyberFault,
+  };
+}
+
 export function App() {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const engineRef = useRef<SafetySimEngine | null>(null);
   const sceneRef = useRef<SentinelSceneController | null>(null);
   const mujocoRef = useRef<MujocoBridgeClient | null>(null);
-  const configRef = useRef<SimConfig>(INITIAL_CONFIG);
+  const initialCfg = useRef<SimConfig>(getInitialConfig()).current;
+  const configRef = useRef<SimConfig>(initialCfg);
 
-  const [config, setConfig] = useState<SimConfig>(INITIAL_CONFIG);
+  const [config, setConfig] = useState<SimConfig>(initialCfg);
   const [snapshot, setSnapshot] = useState<SimSnapshot | null>(null);
   const [mujocoConnected, setMujocoConnected] = useState(false);
   const [mujocoState, setMujocoState] = useState<MujocoState | null>(null);
