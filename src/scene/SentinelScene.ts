@@ -108,12 +108,12 @@ export class SentinelSceneController {
       0.05,
       40
     );
-    this.camera.position.set(2.35, 1.98, 2.55);
+    this.camera.position.set(-2.05, 1.92, 2.55);
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.06;
-    this.controls.target.set(0.05, 1.02, 0.22);
+    this.controls.target.set(0.05, 1.04, 0.18);
     this.controls.maxPolarAngle = Math.PI * 0.49;
     this.controls.minDistance = 1.15;
     this.controls.maxDistance = 6.5;
@@ -488,9 +488,14 @@ export class SentinelSceneController {
     const trouserMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.82, metalness: 0.04 });
     const skinMat = new THREE.MeshStandardMaterial({ color: 0xd6b8a0, roughness: 0.62 });
 
-    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.138, 0.52, 18), shirtMat);
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.138, 0.56, 18), shirtMat);
     torso.castShadow = true;
     this.scene.add(torso);
+
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.052, 0.14, 14), skinMat);
+    neck.castShadow = true;
+    this.scene.add(neck);
+    this.humanLimbs.push(neck);
 
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.102, 18, 16), skinMat);
     head.castShadow = true;
@@ -504,9 +509,10 @@ export class SentinelSceneController {
       this.scene.add(limb);
     }
     const sphGeo = new THREE.SphereGeometry(1, 12, 10);
-    for (let i = 0; i < 4; i++) {
-      const j = new THREE.Mesh(sphGeo, skinMat);
-      j.scale.set(0.038, 0.038, 0.038);
+    for (let i = 0; i < 6; i++) {
+      const j = new THREE.Mesh(sphGeo, i >= 4 ? shirtMat : skinMat);
+      const r = i >= 4 ? 0.054 : 0.038;
+      j.scale.set(r, r, r);
       this.humanJoints.push(j);
       this.scene.add(j);
     }
@@ -582,23 +588,32 @@ export class SentinelSceneController {
 
     // Update Human Operator
     const h = snapshot.human;
-    this.humanTorso.position.set(h.torsoPos.x, h.torsoPos.y + 0.08, h.torsoPos.z);
+    this.humanTorso.position.set(h.torsoPos.x, h.torsoPos.y + 0.07, h.torsoPos.z);
     this.humanTorso.rotation.y = h.torsoFacing;
     this.humanHead.position.set(h.headPos.x, h.headPos.y, h.headPos.z);
+    // Neck sits at index 0 of humanLimbs
+    placeCylinderBetween(
+      this.humanLimbs[0],
+      { x: h.torsoPos.x, y: h.torsoPos.y + 0.34, z: h.torsoPos.z },
+      { x: h.headPos.x, y: h.headPos.y - 0.06, z: h.headPos.z },
+      0.046
+    );
 
-    placeCylinderBetween(this.humanLimbs[0], h.rightShoulder, h.rightElbow, 0.044);
-    placeCylinderBetween(this.humanLimbs[1], h.rightElbow, h.rightHand, 0.035);
-    placeCylinderBetween(this.humanLimbs[2], h.leftShoulder, h.leftElbow, 0.044);
-    placeCylinderBetween(this.humanLimbs[3], h.leftElbow, h.leftHand, 0.035);
-    const hipR: Vec3 = { x: h.torsoPos.x + 0.09, y: 0.82, z: h.torsoPos.z };
-    const hipL: Vec3 = { x: h.torsoPos.x - 0.09, y: 0.82, z: h.torsoPos.z };
-    placeCylinderBetween(this.humanLimbs[4], hipR, h.rightFoot, 0.056);
-    placeCylinderBetween(this.humanLimbs[5], hipL, h.leftFoot, 0.056);
+    placeCylinderBetween(this.humanLimbs[1], h.rightShoulder, h.rightElbow, 0.044);
+    placeCylinderBetween(this.humanLimbs[2], h.rightElbow, h.rightHand, 0.035);
+    placeCylinderBetween(this.humanLimbs[3], h.leftShoulder, h.leftElbow, 0.044);
+    placeCylinderBetween(this.humanLimbs[4], h.leftElbow, h.leftHand, 0.035);
+    const hipR: Vec3 = { x: h.torsoPos.x + 0.09, y: 0.84, z: h.torsoPos.z };
+    const hipL: Vec3 = { x: h.torsoPos.x - 0.09, y: 0.84, z: h.torsoPos.z };
+    placeCylinderBetween(this.humanLimbs[5], hipR, h.rightFoot, 0.056);
+    placeCylinderBetween(this.humanLimbs[6], hipL, h.leftFoot, 0.056);
 
     this.humanJoints[0].position.set(h.rightElbow.x, h.rightElbow.y, h.rightElbow.z);
     this.humanJoints[1].position.set(h.leftElbow.x, h.leftElbow.y, h.leftElbow.z);
     this.humanJoints[2].position.set(h.rightHand.x, h.rightHand.y, h.rightHand.z);
     this.humanJoints[3].position.set(h.leftHand.x, h.leftHand.y, h.leftHand.z);
+    this.humanJoints[4].position.set(h.rightShoulder.x, h.rightShoulder.y, h.rightShoulder.z);
+    this.humanJoints[5].position.set(h.leftShoulder.x, h.leftShoulder.y, h.leftShoulder.z);
 
     this.humanHandMarker.position.set(h.rightHand.x, h.rightHand.y, h.rightHand.z);
 
@@ -721,8 +736,8 @@ export class SentinelSceneController {
   }
 
   public resetCamera() {
-    this.camera.position.set(2.35, 1.98, 2.55);
-    this.controls.target.set(0.05, 1.02, 0.22);
+    this.camera.position.set(-2.05, 1.92, 2.55);
+    this.controls.target.set(0.05, 1.04, 0.18);
     this.controls.update();
   }
 

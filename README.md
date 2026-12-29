@@ -10,6 +10,8 @@ SentinelField watches a simulated 6-DOF collaborative robot arm and an articulat
 
 An optional local Python bridge streams live **MuJoCo** rigid-body actuator torques (`N·m`) and contact forces (`N`) into the browser UI.
 
+![SentinelField 3D digital twin showing adaptive cobot vs frozen static SSM ghost baseline](docs/images/overview.png)
+
 > **Simulation only.** Not a safety product, not certified, not validated. Thresholds are design values chosen for this prototype. The approach is inspired by dynamic speed and separation monitoring and cyber-safety provisions in ISO 10218:2025 / ISO/TS 15066; no compliance with any standard is claimed. See [Limitations](#limitations).
 
 ## Contents

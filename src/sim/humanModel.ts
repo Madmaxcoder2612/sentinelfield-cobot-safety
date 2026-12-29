@@ -225,20 +225,20 @@ export class HumanSimulator {
     }
 
     const torsoPos: Vec3 = { x: torsoX, y: 1.05, z: torsoZ };
-    const headPos: Vec3 = { x: torsoX, y: 1.62, z: torsoZ };
+    const headPos: Vec3 = { x: torsoX, y: 1.56, z: torsoZ };
 
     // Shoulder offsets rotated by torso facing
     const rightDirX = Math.cos(torsoFacing + Math.PI * 0.5);
     const rightDirZ = Math.sin(torsoFacing + Math.PI * 0.5);
-    const shoulderW = 0.21;
+    const shoulderW = 0.175;
     const rightShoulder: Vec3 = {
       x: torsoX + rightDirX * shoulderW,
-      y: 1.38,
+      y: 1.35,
       z: torsoZ + rightDirZ * shoulderW,
     };
     const leftShoulder: Vec3 = {
       x: torsoX - rightDirX * shoulderW,
-      y: 1.38,
+      y: 1.35,
       z: torsoZ - rightDirZ * shoulderW,
     };
 
