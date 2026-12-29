@@ -1,0 +1,11 @@
+# Notices
+
+SentinelField is licensed under the MIT License (see `LICENSE`).
+
+Third-party open-source projects referenced or used at runtime:
+- **MuJoCo** — Apache License 2.0 (Google DeepMind)
+- **NVIDIA Warp** (optional GPU verifier backend) — Apache License 2.0 (NVIDIA)
+- **Three.js**, **React**, **Vite**, **Tailwind CSS**, **TypeScript** — MIT License
+- **NumPy** — BSD 3-Clause License
+
+ISO 10218:2025 and ISO/TS 15066 are referenced for conceptual background only; this project is not affiliated with, endorsed by, or certified against ISO or any standards body.
